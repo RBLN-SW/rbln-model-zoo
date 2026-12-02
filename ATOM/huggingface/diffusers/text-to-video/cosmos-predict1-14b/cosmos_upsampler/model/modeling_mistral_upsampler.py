@@ -59,6 +59,7 @@ class MistralNeMoForTextUpsampler(nn.Module):
 
     def load_model(self):
         ckpt_path = self.config.ckpt_path
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
         checkpoint = torch.load(
             ckpt_path, map_location="cpu", mmap=True, weights_only=True
         )

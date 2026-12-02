@@ -14,7 +14,8 @@ def main():
         filename="train-batch.pt",
         repo_type="dataset",
     )
-    batch = torch.load(file)  # batch_size 64
+    # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
+    batch = torch.load(file, weights_only=True)  # batch_size 64
 
     # Compile and export
     model = RBLNTimeSeriesTransformerForPrediction.from_pretrained(

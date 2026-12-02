@@ -255,6 +255,7 @@ def load_network_model(model: DiffusionT2WModel, ckpt_path: str):
     if ckpt_path:
         with skip_init_linear():
             model.set_up_model()
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
         net_state_dict = torch.load(
             ckpt_path, map_location="cpu", weights_only=False
         )  # , weights_only=True)
@@ -1240,7 +1241,8 @@ def load_spatial_temporal_weights(weight_paths, B, T, H, W, patch_h, patch_w):
             except ValueError:
                 # Not a scalar, must be a path to a weight map
                 has_spatial_weights = True
-                w = torch.load(path, weights_only=False)  # [T, H, W]
+                # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
+                w = torch.load(path, weights_only=True)  # [T, H, W]
                 if w.ndim == 2:  # Spatial only
                     w = w.unsqueeze(0).repeat(T, 1, 1)
                 elif w.ndim != 3:

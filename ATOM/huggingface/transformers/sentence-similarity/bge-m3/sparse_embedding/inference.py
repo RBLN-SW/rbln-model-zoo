@@ -90,10 +90,13 @@ def load_last_linear(model_name, hidden_size):
             ignore_patterns=["flax_model.msgpack", "rust_model.ot", "tf_model.h5"],
         )
     sparse_linear = torch.nn.Linear(in_features=hidden_size, out_features=1)
-    sparse_state_dict = torch.load(
-        os.path.join(model_name, "sparse_linear.pt"), map_location="cpu"
+    sparse_linear.load_state_dict(
+        torch.load(
+            os.path.join(model_name, "sparse_linear.pt"),
+            map_location="cpu",
+            weights_only=True,
+        )
     )
-    sparse_linear.load_state_dict(sparse_state_dict)
     return sparse_linear
 
 

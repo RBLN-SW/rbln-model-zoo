@@ -40,7 +40,6 @@ def main():
     model = RBLNAutoModelForSpeechSeq2Seq.from_pretrained(
         model_id=os.path.basename(model_id),
         export=False,
-        rbln_device=0,
     )
 
     # Generate with .generate()

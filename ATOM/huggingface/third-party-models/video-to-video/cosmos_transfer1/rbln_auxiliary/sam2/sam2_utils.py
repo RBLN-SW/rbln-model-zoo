@@ -160,6 +160,7 @@ def generate_tensor_from_images(
     if weight_scaler is not None:
         tensor = tensor * weight_scaler
 
+    # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- writes a file; nothing is unpickled here
     torch.save(tensor, output_file_path)
 
 

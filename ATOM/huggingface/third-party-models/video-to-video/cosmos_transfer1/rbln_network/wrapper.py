@@ -1,13 +1,43 @@
+import copy
 from typing import Optional
 
 import torch
 from einops import rearrange
 
 
-class GeneralDITWrapperWithoutRegion(torch.nn.Module):
-    def __init__(self, base_model, original_shape):
+class NestedCompileRegion(torch.nn.Module):
+    """Marks a repeated block as a nested compile region (traced with `export_strict`)."""
+
+    def __init__(self, block):
         super().__init__()
-        self.base_model = base_model
+        self.block = block
+
+    @torch.compiler.nested_compile_region
+    def forward(self, *args, **kwargs):
+        return self.block(*args, **kwargs)
+
+
+def with_nested_compile_regions(net):
+    """Returns a shallow copy of `net` whose `blocks` are nested compile regions.
+
+    Weights are shared and `net` itself is left untouched.
+    """
+    region_net = copy.copy(net)
+    region_net._modules = dict(net._modules)
+    region_net._modules["blocks"] = torch.nn.ModuleDict(
+        {name: NestedCompileRegion(block) for name, block in net.blocks.items()}
+    )
+    return region_net
+
+
+class GeneralDITWrapperWithoutRegion(torch.nn.Module):
+    def __init__(self, base_model, original_shape, nested_compile_region=False):
+        super().__init__()
+        self.base_model = (
+            with_nested_compile_regions(base_model)
+            if nested_compile_region
+            else base_model
+        )
         self.original_shape = original_shape
 
     def forward(
@@ -49,9 +79,13 @@ class GeneralDITWrapperWithoutRegion(torch.nn.Module):
 
 
 class GeneralDITWrapperWithRegion(torch.nn.Module):
-    def __init__(self, base_model, original_shape):
+    def __init__(self, base_model, original_shape, nested_compile_region=False):
         super().__init__()
-        self.base_model = base_model
+        self.base_model = (
+            with_nested_compile_regions(base_model)
+            if nested_compile_region
+            else base_model
+        )
         self.original_shape = original_shape
 
     def forward(
@@ -99,9 +133,13 @@ class GeneralDITWrapperWithRegion(torch.nn.Module):
 
 
 class ControlNetWrapper(torch.nn.Module):
-    def __init__(self, controlnet):
+    def __init__(self, controlnet, nested_compile_region=False):
         super().__init__()
-        self.controlnet = controlnet
+        self.controlnet = (
+            with_nested_compile_regions(controlnet)
+            if nested_compile_region
+            else controlnet
+        )
 
     def forward(
         self,

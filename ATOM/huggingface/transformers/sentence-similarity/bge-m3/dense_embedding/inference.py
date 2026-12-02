@@ -46,18 +46,19 @@ def main():
     )
 
     # run model
-    q_output = model(input_q.input_ids, input_q.attention_mask)[0]
-    m_output = model(input_m.input_ids, input_m.attention_mask)[0]
-    q_output = torch.nn.functional.normalize(q_output[0][:, 0], dim=-1)
-    m_output = torch.nn.functional.normalize(m_output[0][:, 0], dim=-1)
+    q_output = model(input_q.input_ids, input_q.attention_mask)
+    m_output = model(input_m.input_ids, input_m.attention_mask)
+    # dense embedding: the normalized [CLS] hidden state
+    q_embedding = torch.nn.functional.normalize(q_output[0][:, 0], dim=-1)
+    m_embedding = torch.nn.functional.normalize(m_output[0][:, 0], dim=-1)
 
     # get similarity score
-    score = q_output @ m_output.T
+    score = q_embedding @ m_embedding.T
 
     # Show text and result
     print(f"Query: {args.query}")
     print(f"Message: {args.message}")
-    print(f"Score: {score}")
+    print(f"Score: {score.item()}")
 
 
 if __name__ == "__main__":

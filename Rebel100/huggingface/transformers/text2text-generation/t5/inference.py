@@ -33,7 +33,6 @@ def main():
     model = RBLNAutoModelForSeq2SeqLM.from_pretrained(
         model_id=os.path.basename(model_id),
         export=False,
-        rbln_device=0,
     )
 
     # Prepare inputs

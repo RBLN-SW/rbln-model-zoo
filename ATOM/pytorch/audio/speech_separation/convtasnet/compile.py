@@ -16,8 +16,9 @@ def main():
     dataset_path = "./Libri2Mix.tar"
     with urllib.request.urlopen(dataset_url) as response, open(dataset_path, "wb") as f:
         f.write(response.read())
+    # nosemgrep: trailofbits.python.tarfile-extractall-traversal.tarfile-extractall-traversal -- filter="data" blocks path traversal (the rule only models members=)
     tar = tarfile.open(dataset_path)
-    tar.extractall(".")
+    tar.extractall(".", filter="data")
 
     dataset = torchaudio.datasets.LibriMix(".", subset="test")
     sample_rate, mixture, clean_sources = dataset[0]

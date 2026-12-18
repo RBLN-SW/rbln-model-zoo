@@ -1,6 +1,6 @@
 # Change Log
 
-## December, 16th 2026 (v0.12.1)
+## December, 18th 2026 (v0.12.1)
 
 * Compatible versions:
   * `rebel-compiler`: v0.12.1
@@ -23,7 +23,7 @@
     * `question-answering`: **DistilBERT**.
     * `image-classification`: **ViT**.
     * `audio-classification`: **AST**.
-* **Added new recipes** — vLLM serving, on [docs.rbln.ai](https://docs.rbln.ai/latest/software/model_serving/vllm_support/recipes.html)
+* **Added new recipes** — vLLM serving, on [docs.rbln.ai](https://docs.rbln.ai/latest/software/model_serving/vllm_support/recipes/index.html)
   * **ATOM™**
     * `--model-impl transformers`
       * `text2text-generation`: **GLM-4-9B-0414**, **GLM-Z1-9B-0414**, **Granite-3.3-8B**, **OLMo-2-1124-7B**, **Phi-3.5-mini**, **Phi-4**, **Phi-4-mini**, **SmolLM3-3B**, **StarCoder2-3B**, **StarCoder2-7B**, **StarCoder2-15B**.

@@ -1247,6 +1247,7 @@ class RBLNDepthAnything3(RBLNModel):
         }
         rbln_config.image_size = _normalize_image_size(rbln_config.image_size)
         save_dict["static_image_size"] = tuple(rbln_config.image_size)
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- writes a file; nothing is unpickled here
         torch.save(save_dict, save_dir_path / subfolder / "torch_artifacts.pth")
 
     def _load_patch_embed_and_token_builder(self, artifacts: dict) -> None:
@@ -1301,6 +1302,7 @@ class RBLNDepthAnything3(RBLNModel):
 
     def __post_init__(self, **kwargs) -> None:
         """Load torch_artifacts, build patch_embed/rope/runtimes, and wire input/output processors."""
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- own artifact from save_torch_artifacts; its config dicts may hold non-tensor objects
         artifacts = torch.load(
             self.model_save_dir / self.subfolder / "torch_artifacts.pth",
             weights_only=False,

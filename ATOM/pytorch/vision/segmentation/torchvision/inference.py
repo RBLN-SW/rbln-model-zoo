@@ -55,7 +55,7 @@ def main():
     save_img = Image.fromarray(out.argmax(0).byte().numpy()).resize(
         img.size, resample=0
     )
-    save_img.putpalette(colors)
+    save_img.putpalette(colors.flatten())
     save_img.save("REBEL.png")
 
 

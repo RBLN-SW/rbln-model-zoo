@@ -48,7 +48,10 @@ def main():
     os.makedirs(save_path, exist_ok=True)
     hf_url = f"https://huggingface.co/walterzhu/MotionBERT/resolve/main/checkpoint/pose3d/{CHECKPOINT_FOLDER[model_name]}/best_epoch.bin"
     urllib.request.urlretrieve(hf_url, save_path + "best_epoch.bin")
-    state_dict = torch.load(save_path + "best_epoch.bin")["model_pos"]
+    # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
+    state_dict = torch.load(save_path + "best_epoch.bin", weights_only=True)[
+        "model_pos"
+    ]
     state_dict = {k[7:]: v for k, v in state_dict.items()}
     model.load_state_dict(state_dict, strict=True)
     model.eval()

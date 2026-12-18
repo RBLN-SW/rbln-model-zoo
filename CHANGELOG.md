@@ -1,5 +1,54 @@
 # Change Log
 
+## December, 18th 2026 (v0.12.1)
+
+* Compatible versions:
+  * `rebel-compiler`: v0.12.1
+  * `optimum-rbln`: v0.12.1
+  * `vllm-rbln`: v0.12.1
+  * `docs.rbln.ai`: v0.12.1
+* **Added new examples**
+  * **ATOM™**
+    * `text2text-generation`: **GLM-4-9B-0414**, **GLM-Z1-9B-0414**, **Granite-3.3-8B-Instruct**, **OLMo-2-1124-7B-Instruct**, **Phi-3.5-mini-instruct**, **Phi-4**, **Phi-4-mini-instruct**, **SmolLM3-3B**, **StarCoder2 (3B, 7B, 15B)**.
+    * `image-text-to-text`: **Llama Guard 4 12B**, **SmolVLM (256M, 500M, 2.2B)**, **Florence-2 (base, large)**, **AesCode-8B**.
+    * `sentence-similarity`: **Qwen3-VL Embedding (2B, 8B)**, **Qwen3-VL Reranker (2B, 8B)**, **all-mpnet-base-v2**, **e5-base-v2**, **multilingual-e5-base**, **nli-roberta-base-v2**, **msmarco-distilbert-base-v4**.
+    * `feature-extraction`: **DistilBERT (base-uncased)**.
+    * `text-to-video`: **CogVideoX (2b, 5b)**.
+    * `image-to-video`: **CogVideoX-5b-I2V**.
+  * **Rebel100™**
+    * `text2text-generation`: **GLM-4-9B-0414**, **GLM-Z1-9B-0414**, **Granite-3.3-8B-Instruct**, **OLMo-2-1124-7B-Instruct**, **Phi-3.5-mini-instruct**, **Phi-4**, **Phi-4-mini-instruct**, **SmolLM3-3B**, **StarCoder2 (3B, 7B, 15B)**.
+    * `image-text-to-text`: **Llama Guard 4 12B**, **SmolVLM (256M, 500M, 2.2B)**, **Florence-2 (base, large)**, **AesCode-8B**.
+    * `sentence-similarity`: **Qwen3-VL Embedding (2B, 8B)**, **Qwen3-VL Reranker (2B, 8B)**, **all-mpnet-base-v2**, **BGE v1.5 (small, base, large)**, **BGE-M3 (dense, sparse, multi-vector)**, **BGE Reranker (base, large, v2-m3)**, **Qwen3 Embedding (0.6B, 4B)**, **Qwen3 Reranker (0.6B, 4B)**, **e5-base-v2**, **multilingual-e5-base**, **nli-roberta-base-v2**, **msmarco-distilbert-base-v4**, **sentence-t5-xxl**.
+    * `feature-extraction`: **DistilBERT (base-uncased)**.
+    * `question-answering`: **DistilBERT**.
+    * `image-classification`: **ViT**.
+    * `audio-classification`: **AST**.
+* **Added new recipes** — vLLM serving, on [docs.rbln.ai](https://docs.rbln.ai/latest/software/model_serving/vllm_support/recipes/index.html)
+  * **ATOM™**
+    * `--model-impl transformers`
+      * `text2text-generation`: **GLM-4-9B-0414**, **GLM-Z1-9B-0414**, **Granite-3.3-8B**, **OLMo-2-1124-7B**, **Phi-3.5-mini**, **Phi-4**, **Phi-4-mini**, **SmolLM3-3B**, **StarCoder2-3B**, **StarCoder2-7B**, **StarCoder2-15B**.
+      * `image-text-to-text`: **AesCode-8B**, **Llama-Guard-4-12B**, **SmolVLM-256M**, **SmolVLM-500M**, **SmolVLM-2.2B**.
+      * `sentence-similarity`: **Qwen3-VL-Embedding-2B**, **Qwen3-VL-Embedding-8B**, **Qwen3-VL-Reranker-2B**, **Qwen3-VL-Reranker-8B**, **e5-base-v2**, **multilingual-e5-base**, **nli-roberta-base-v2**, **SecureBERT**.
+  * **Rebel100™**
+    * `--model-impl transformers`
+      * `text2text-generation`: **GLM-4-9B-0414**, **GLM-Z1-9B-0414**, **Granite-3.3-8B**, **OLMo-2-1124-7B**, **Phi-3.5-mini**, **Phi-4**, **Phi-4-mini**, **SmolLM3-3B**, **StarCoder2-3B**, **StarCoder2-7B**, **StarCoder2-15B**.
+      * `image-text-to-text`: **AesCode-8B**, **Llama-Guard-4-12B**, **SmolVLM-256M**, **SmolVLM-500M**, **SmolVLM-2.2B**, **EXAONE-4.5-33B**.
+      * `sentence-similarity`: **Qwen3-VL-Embedding-2B**, **Qwen3-VL-Embedding-8B**, **Qwen3-VL-Reranker-2B**, **Qwen3-VL-Reranker-8B**, **BGE-small-en-v1.5**, **BGE-base-en-v1.5**, **BGE-large-en-v1.5**, **BGE-M3**, **BGE-Reranker-base**, **BGE-Reranker-large**, **BGE-Reranker-v2-m3**, **Qwen3-Embedding-0.6B**, **Qwen3-Embedding-4B**, **Qwen3-Reranker-0.6B**, **Qwen3-Reranker-4B**, **e5-base-v2**, **multilingual-e5-base**, **nli-roberta-base-v2**, **SecureBERT**.
+    * `--model-impl vllm`
+      * `text2text-generation`: **Qwen3-30B-A3B-Thinking-2507**.
+      * `image-text-to-text`: **Gemma-4-26B-A4B-it**, **Gemma-4-31B-it**, **Qwen3.5-0.8B**, **Qwen3.5-2B**, **Qwen3.5-4B**, **Qwen3.5-9B**, **Qwen3.5-27B**, **Qwen3.6-27B**, **Qwen3.8-27B**, **MiniMax-M3**, **GLM-5.3-Flash**.
+* **Dependency updates**
+  * `vllm-rbln`: vLLM wheels index `wheels.vllm.ai/0.30.0/cpu` → `repo.rebellions.ai/repository/pypi-public/simple`, for `vllm==0.31.0+empty`.
+  * `qwen-vl-utils`: `0.0.11` → `0.0.14` — the lock, and the Qwen2-VL-7B example's `requirements.txt`.
+* **Changes**
+  * `Python`: supported range `3.10–3.14` → `3.11–3.14` — 3.10 is no longer supported.
+  * Rebel100™: the `rbln_device=0` pin is gone from the examples — behaviour is identical with or without it, so the argument carried nothing.
+* **Fixes**
+  * `cosmos-predict2-2b` (`video-to-video`): V2W VAE encoder and decoder on devices 4 and 5 — clear of the transformer on device 0.
+  * `cosmos-predict1` (7B, 14B): prompt upsampler wrapper defers to the `optimum-rbln` initializer; its two mirrored copies held identical by a test.
+  * `bge-m3`, `convtasnet`, `motionbert`, `time-series-transformer`, `Depth-Anything-3`, `cosmos_transfer1`: `torch.load(..., weights_only=True)`, `tar.extractall(..., filter="data")` — no code execution or path traversal when loading assets.
+  * `torchvision` segmentation (eager, `torch.compile`): `putpalette` gets a flat palette.
+
 ## October, 15th 2026 (v0.12.0)
 
 * Compatible versions:

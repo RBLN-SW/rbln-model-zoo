@@ -144,6 +144,7 @@ class RBLNSF3D:
             cm.save(str(save_path / f"{name}.rbln"))
 
         OmegaConf.save(sf3d.cfg, save_path / "config.yaml")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- writes a file; nothing is unpickled here
         torch.save(
             {
                 "tokenizer": sf3d.tokenizer.state_dict(),
@@ -160,8 +161,9 @@ class RBLNSF3D:
     def _load(cls, model_id: str, device) -> "RBLNSF3D":
         path = Path(model_id)
         cfg = OmegaConf.load(path / "config.yaml")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
         light = torch.load(
-            path / "lightweight.pth", weights_only=False, map_location="cpu"
+            path / "lightweight.pth", weights_only=True, map_location="cpu"
         )
 
         sf3d = SF3D(cfg)

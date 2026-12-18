@@ -162,6 +162,7 @@ class RBLNTripoSR:
             cm.save(str(save_path / f"{name}.rbln"))
 
         OmegaConf.save(tsr.cfg, save_path / "config.yaml")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- writes a file; nothing is unpickled here
         torch.save(
             {
                 "chunk_size": chunk_size,
@@ -177,8 +178,9 @@ class RBLNTripoSR:
     def _load(cls, model_id: str, device) -> "RBLNTripoSR":
         path = Path(model_id)
         cfg = OmegaConf.load(path / "config.yaml")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
         light = torch.load(
-            path / "lightweight.pth", weights_only=False, map_location="cpu"
+            path / "lightweight.pth", weights_only=True, map_location="cpu"
         )
 
         tsr = TSR(cfg)

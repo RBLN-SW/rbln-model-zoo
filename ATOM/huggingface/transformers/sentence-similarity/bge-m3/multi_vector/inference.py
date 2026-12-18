@@ -80,10 +80,13 @@ def load_last_linear(model_name, hidden_size, colbert_dim: int = -1):
         in_features=hidden_size,
         out_features=hidden_size if colbert_dim == -1 else colbert_dim,
     )
-    colbert_state_dict = torch.load(
-        os.path.join(model_name, "colbert_linear.pt"), map_location="cpu"
+    colbert_linear.load_state_dict(
+        torch.load(
+            os.path.join(model_name, "colbert_linear.pt"),
+            map_location="cpu",
+            weights_only=True,
+        )
     )
-    colbert_linear.load_state_dict(colbert_state_dict)
     return colbert_linear
 
 

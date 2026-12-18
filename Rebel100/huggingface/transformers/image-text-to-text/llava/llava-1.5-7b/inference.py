@@ -12,9 +12,7 @@ def main():
 
     # Load compiled model
     processor = AutoProcessor.from_pretrained(model_id)
-    model = RBLNAutoModelForImageTextToText.from_pretrained(
-        model_dir, export=False, rbln_device=0
-    )
+    model = RBLNAutoModelForImageTextToText.from_pretrained(model_dir, export=False)
 
     # Prepare image and text prompt, using the appropriate prompt template
     url = "https://rbln-public.s3.ap-northeast-2.amazonaws.com/images/tabby.jpg"

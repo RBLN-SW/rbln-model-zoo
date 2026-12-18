@@ -560,6 +560,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
 
         with skip_init_linear():
             model.set_up_model()
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
         net_state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=False)
         non_strict_load_model(model.model, net_state_dict)
 
@@ -631,9 +632,12 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
                 latent_width,
             ]
         )
+        nested_compile_region = rbln_config.get("nested_compile_region", False)
         if self.regional_prompts:
             wrapped_model = GeneralDITWrapperWithRegion(
-                model.model.base_model.net, original_shape
+                model.model.base_model.net,
+                original_shape,
+                nested_compile_region=nested_compile_region,
             )
             input_info.extend(
                 [
@@ -658,7 +662,9 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
             )
         else:
             wrapped_model = GeneralDITWrapperWithoutRegion(
-                model.model.base_model.net, original_shape
+                model.model.base_model.net,
+                original_shape,
+                nested_compile_region=nested_compile_region,
             )
 
         num_ctrl_blocks = len(model.config.net_ctrl.layer_mask) - sum(
@@ -683,6 +689,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
             wrapped_model,
             input_info,
             num_devices=rbln_config.get("num_devices", None),
+            model_trace_method="export_strict" if nested_compile_region else None,
         )
         if is_multiview:
             runtime = RBLNMultiViewVideoExtendGeneralDIT(
@@ -733,6 +740,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
 
         with skip_init_linear():
             model.set_up_model()
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
         net_state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=False)
         non_strict_load_model(model.model, net_state_dict)
 
@@ -800,6 +808,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
                 log.info(f"Loading ctrl model from ckpt_path: {spec['ckpt_path']}")
                 with skip_init_linear():
                     model.set_up_model()
+                # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
                 net_state_dict = torch.load(
                     ckpt_path, map_location="cpu", weights_only=False
                 )
@@ -900,11 +909,19 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
                             ("base_ratio", [1], torch.float32),
                         ]
                     )
-                wrapped_controlnet = ControlNetWrapper(model.model.net).eval()
+                nested_compile_region = rbln_config.get(key, {}).get(
+                    "nested_compile_region", False
+                )
+                wrapped_controlnet = ControlNetWrapper(
+                    model.model.net, nested_compile_region=nested_compile_region
+                ).eval()
                 compiled_model = rebel.compile_from_torch(
                     wrapped_controlnet,
                     input_info,
                     num_devices=rbln_config.get(key, {}).get("num_devices", None),
+                    model_trace_method="export_strict"
+                    if nested_compile_region
+                    else None,
                 )
                 compiled_controlnet[key] = compiled_model
                 if is_multiview:
@@ -971,6 +988,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
                 log.info(f"Loading ctrl model from ckpt_path: {spec['ckpt_path']}")
                 with skip_init_linear():
                     model.set_up_model()
+                # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
                 net_state_dict = torch.load(
                     ckpt_path, map_location="cpu", weights_only=False
                 )
@@ -2177,6 +2195,7 @@ class RBLNDistilledControl2WorldGenerationPipeline(
             checkpoint_path = config["ckpt_path"]
 
         log.info(f"Loading base model and ctrl model from ckpt_path: {checkpoint_path}")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
         state_dict = checkpoint.get("model", checkpoint)
 
@@ -2258,8 +2277,11 @@ class RBLNDistilledControl2WorldGenerationPipeline(
         original_shape = torch.Size([1, 17, 16, latent_height, latent_width])
 
         model.model.net.base_model.net.to(torch.float32)
+        nested_compile_region = rbln_config.get("nested_compile_region", False)
         wrapped_model = GeneralDITWrapperWithoutRegion(
-            model.model.net.base_model.net, original_shape
+            model.model.net.base_model.net,
+            original_shape,
+            nested_compile_region=nested_compile_region,
         )
 
         num_ctrl_blocks = len(model.config.net_ctrl.layer_mask) - sum(
@@ -2284,6 +2306,7 @@ class RBLNDistilledControl2WorldGenerationPipeline(
             wrapped_model,
             input_info,
             num_devices=rbln_config.get("num_devices", None),
+            model_trace_method="export_strict" if nested_compile_region else None,
         )
         base_model = model.model.net.base_model.net
         runtime = RBLNVideoExtendGeneralDIT(
@@ -2316,6 +2339,7 @@ class RBLNDistilledControl2WorldGenerationPipeline(
             checkpoint_path = config["ckpt_path"]
 
         log.info(f"Loading base model and ctrl model from ckpt_path: {checkpoint_path}")
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- trusted NVIDIA Cosmos-Transfer1 checkpoint, loaded as upstream does
         checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
         state_dict = checkpoint.get("model", checkpoint)
 
@@ -2429,11 +2453,17 @@ class RBLNDistilledControl2WorldGenerationPipeline(
             ("control_weight", [1], torch.float32),
         ]
         self.model.model.net.net_ctrl.to(torch.float32)
-        wrapped_controlnet = ControlNetWrapper(self.model.model.net.net_ctrl).eval()
+        nested_compile_region = rbln_config.get(key, {}).get(
+            "nested_compile_region", False
+        )
+        wrapped_controlnet = ControlNetWrapper(
+            self.model.model.net.net_ctrl, nested_compile_region=nested_compile_region
+        ).eval()
         compiled_model = rebel.compile_from_torch(
             wrapped_controlnet,
             input_info,
             num_devices=rbln_config.get(key, {}).get("num_devices", None),
+            model_trace_method="export_strict" if nested_compile_region else None,
         )
 
         compiled_controlnet[key] = compiled_model

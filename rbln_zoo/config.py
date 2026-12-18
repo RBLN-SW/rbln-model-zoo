@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 import os
+import tomllib
 from pathlib import Path
-
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib  # type: ignore[no-redef]
 
 
 ALLOWED_KEYS: frozenset[str] = frozenset({"rbln_home"})

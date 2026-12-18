@@ -66,7 +66,7 @@ def main():
             # For example — approximate per-submodule memory footprints (rebel-compiler 0.11.3),
             # used to plan the device assignment below. Assume ~15.7 GiB per device (e.g. RBLN-CA25):
             #   text_encoder     ~2.4 GiB per device (4 devices, T5)
-            #   transformer      ~3.0 GiB on device 0, ~1.8 GiB on the others (8 devices)
+            #   transformer      ~3.9 GiB on device 0, ~2.1 GiB on the others (8 devices)
             #   VAE encoder      ~9.2 GiB
             #   VAE decoder      ~11.4 GiB
             #   safety_checker   qwen3guard ~1.3 GiB, face_blur_filter ~130 MiB
@@ -81,7 +81,7 @@ def main():
                 "device": [0, 1, 2, 3, 4, 5, 6, 7],
             },
             "vae": {
-                "device_map": {"encoder": 0, "decoder": 4},
+                "device_map": {"encoder": 4, "decoder": 5},
             },
             "safety_checker": {
                 "qwen3guard": {"device": 1},

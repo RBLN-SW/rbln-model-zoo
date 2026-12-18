@@ -1,0 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+optimum-rbln
+protobuf>=4.25.5
+sentencepiece>=0.2.0
+imageio[ffmpeg]==2.37.0

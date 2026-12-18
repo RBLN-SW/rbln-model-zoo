@@ -113,8 +113,9 @@ class BasePretrainedImageVAE(BaseVAE):
         self.name = name
 
     def register_mean_std(self, vae_dir: str) -> None:
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
         latent_mean, latent_std = torch.load(
-            os.path.join(vae_dir, "image_mean_std.pt"), weights_only=False
+            os.path.join(vae_dir, "image_mean_std.pt"), weights_only=True
         )
 
         target_shape = (
@@ -364,10 +365,11 @@ class BasePretrainedVideoTokenizer(ABC):
         self.max_dec_batch_size = max_dec_batch_size
 
     def register_mean_std(self, vae_dir: str) -> None:
+        # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch -- weights_only=True (the rule does not model it)
         latent_mean, latent_std = torch.load(
             os.path.join(vae_dir, "mean_std.pt"),
             map_location=torch.device("cpu"),
-            weights_only=False,
+            weights_only=True,
         )
 
         latent_mean = latent_mean.view(self.latent_ch, -1)[

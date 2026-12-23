@@ -4,7 +4,6 @@ import os
 import tomllib
 from pathlib import Path
 
-
 ALLOWED_KEYS: frozenset[str] = frozenset({"rbln_home"})
 
 

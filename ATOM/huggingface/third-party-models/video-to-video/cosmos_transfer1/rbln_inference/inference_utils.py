@@ -1228,15 +1228,20 @@ def load_spatial_temporal_weights(weight_paths, B, T, H, W, patch_h, patch_w):
     """
     # Process each weight path
     weights = []
+    scalar_weights = []
     has_spatial_weights = False
     for path in weight_paths:
-        if not path or (isinstance(path, str) and path.lower() == "none"):
+        if path is None or (
+            isinstance(path, str) and path.strip().lower() in ("", "none")
+        ):
             # Use default weight of 1.0
+            scalar_weights.append(1.0)
             w = torch.ones((T, H, W))
         else:
             try:
                 # Try to parse as scalar
                 scalar_value = float(path)
+                scalar_weights.append(max(0.0, scalar_value))
                 w = torch.full((T, H, W), scalar_value)
             except ValueError:
                 # Not a scalar, must be a path to a weight map
@@ -1267,8 +1272,7 @@ def load_spatial_temporal_weights(weight_paths, B, T, H, W, patch_h, patch_w):
         weights.append(w)
 
     if not has_spatial_weights:
-        scalar_weights = [float(w) for w in weight_paths]
-        weights_tensor = torch.tensor(scalar_weights)
+        weights_tensor = torch.tensor(scalar_weights, dtype=torch.float32)
         weights_tensor = weights_tensor / (weights_tensor.sum().clip(1))
         return weights_tensor
 
@@ -1277,11 +1281,10 @@ def load_spatial_temporal_weights(weight_paths, B, T, H, W, patch_h, patch_w):
 
     # Split into patches if needed
     if patch_h != H or patch_w != W:
-        num_controls = len(weights)
-        weights = weights.reshape(num_controls * B, 1, T, H, W)
-        weights = split_video_into_patches(weights, patch_h, patch_w)
-        B_new = weights.shape[0] // num_controls
-        weights = weights.reshape(num_controls, B_new, 1, T, H, W)
+        weights = torch.stack(
+            [split_video_into_patches(w, patch_h, patch_w) for w in weights],
+            dim=0,
+        )
 
     return weights
 

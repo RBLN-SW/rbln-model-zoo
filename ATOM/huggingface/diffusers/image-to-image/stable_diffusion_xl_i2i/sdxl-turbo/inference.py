@@ -43,7 +43,7 @@ def main():
     # Prepare inputs
     init_image = load_image(
         "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/diffusers/cat.png"
-    ).resize((args.img_height, args.img_width))
+    ).resize((args.img_width, args.img_height))
 
     # Generate image
     image = pipe(

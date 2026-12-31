@@ -29,6 +29,7 @@ class Yolov8:
     def __init__(self, rbln_actor: RBLNActor):
         self.initialized = False
         self.input_image = None
+        self.origin_image = None
         self.rbln_actor = rbln_actor
         self.ids = ray.get(rbln_actor.getDeviceId.remote())
         self.rbln_devices()
@@ -76,6 +77,7 @@ class Yolov8:
             raise ValueError(f"[RBLN][ERROR]Invalid image data: {e}") from e
 
         image = np.array(image)
+        self.origin_image = image
 
         preprocessed_data = LetterBox(new_shape=(640, 640))(image=image)
         preprocessed_data = preprocessed_data.transpose((2, 0, 1))[::-1]
@@ -106,7 +108,7 @@ class Yolov8:
 
         pred = nms(inference_output, 0.25, 0.45, None, False, max_det=1000)[0]
         pred[:, :4] = scale_boxes(
-            self.input_image.shape[2:], pred[:, :4], self.input_image.shape
+            self.input_image.shape[2:], pred[:, :4], self.origin_image.shape
         )
         yaml_path = "./coco128.yaml"
 

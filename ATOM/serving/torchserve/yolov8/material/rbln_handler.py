@@ -14,8 +14,8 @@ import torch
 import yaml
 from ts.torch_handler.base_handler import BaseHandler
 from ultralytics.data.augment import LetterBox
-from ultralytics.yolo.utils.ops import non_max_suppression as nms
-from ultralytics.yolo.utils.ops import scale_boxes
+from ultralytics.utils.ops import non_max_suppression as nms
+from ultralytics.utils.ops import scale_boxes
 
 
 class YOLOv8_Handler(BaseHandler):
@@ -29,6 +29,7 @@ class YOLOv8_Handler(BaseHandler):
         self.explain = False
         self.target = 0
         self.input_image = None
+        self.origin_image = None
 
     def initialize(self, context):
         """
@@ -60,17 +61,16 @@ class YOLOv8_Handler(BaseHandler):
         if preprocessed_data is None:
             preprocessed_data = data[0].get("body")
 
-            image = Image.open(io.BytesIO(preprocessed_data)).convert("RGB")
-            image = np.array(image)
+        image = Image.open(io.BytesIO(preprocessed_data)).convert("RGB")
+        image = np.array(image)
+        self.origin_image = image
 
-            preprocessed_data = LetterBox(new_shape=(640, 640))(image=image)
-            preprocessed_data = preprocessed_data.transpose((2, 0, 1))[::-1]
-            preprocessed_data = preprocessed_data[None]
-            preprocessed_data = np.ascontiguousarray(
-                preprocessed_data, dtype=np.float32
-            )
-            preprocessed_data /= 255
-            self.input_image = preprocessed_data
+        preprocessed_data = LetterBox(new_shape=(640, 640))(image=image)
+        preprocessed_data = preprocessed_data.transpose((2, 0, 1))[::-1]
+        preprocessed_data = preprocessed_data[None]
+        preprocessed_data = np.ascontiguousarray(preprocessed_data, dtype=np.float32)
+        preprocessed_data /= 255
+        self.input_image = preprocessed_data
 
         return torch.from_numpy(preprocessed_data)
 
@@ -95,7 +95,7 @@ class YOLOv8_Handler(BaseHandler):
 
         pred = nms(postprocess_output, 0.25, 0.45, None, False, max_det=1000)[0]
         pred[:, :4] = scale_boxes(
-            self.input_image.shape[2:], pred[:, :4], self.input_image.shape
+            self.input_image.shape[2:], pred[:, :4], self.origin_image.shape
         )
         yaml_path = "./coco128.yaml"
 

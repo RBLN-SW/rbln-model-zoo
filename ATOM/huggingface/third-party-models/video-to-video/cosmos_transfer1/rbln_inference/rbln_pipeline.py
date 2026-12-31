@@ -1469,7 +1469,7 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
             latents = generate_world_from_control(
                 model=self.model,
                 state_shape=state_shape,
-                is_negative_prompt=True,
+                is_negative_prompt=negative_prompt_embeddings is not None,
                 data_batch=data_batch_i,
                 guidance=self.guidance,
                 num_steps=self.num_steps,
@@ -1618,7 +1618,9 @@ class RBLNDiffusionControl2WorldGenerationPipeline:
         # Generate videos in batches
         log.info("Run generation")
 
-        all_neg_embeddings = [emb[1] for emb in all_prompt_embeddings]
+        all_neg_embeddings = (
+            [emb[1] for emb in all_prompt_embeddings] if negative_prompt else None
+        )
         all_prompt_embeddings = [emb[0] for emb in all_prompt_embeddings]
         videos = self._run_model(
             prompt_embeddings=all_prompt_embeddings,
@@ -1779,9 +1781,9 @@ class RBLNDiffusionControl2WorldMultiviewGenerationPipeline(
                                 f"Could not parse video file name {fname} into view id"
                             )
                             continue
-                        initial_condition_video_n = (
+                        initial_condition_video_n, _ = (
                             read_video_or_image_into_frames_BCTHW(
-                                fname,
+                                os.path.join(initial_condition_video, fname),
                                 normalize=False,
                                 max_frames=self.num_input_frames,
                                 also_return_fps=True,

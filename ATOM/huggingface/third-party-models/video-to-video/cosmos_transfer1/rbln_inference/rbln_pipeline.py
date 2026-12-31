@@ -2682,7 +2682,7 @@ class RBLNDistilledControl2WorldGenerationPipeline(
                 prev_frames = split_video_into_patches(
                     prev_frames, control_input.shape[-2], control_input.shape[-1]
                 )
-                input_frames = prev_frames.float32() / 255.0 * 2 - 1
+                input_frames = prev_frames.float() / 255.0 * 2 - 1
                 condition_latent = self.model.encode(input_frames).contiguous()
 
             # Generate video frames for this clip (batched)

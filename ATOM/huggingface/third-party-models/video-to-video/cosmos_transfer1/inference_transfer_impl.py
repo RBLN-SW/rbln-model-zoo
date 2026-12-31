@@ -303,7 +303,6 @@ def main():
         batch_prompt_texts = [p.get("prompt", None) for p in batch_prompts]
         batch_video_paths = [p.get("visual_input", None) for p in batch_prompts]
 
-        # The preprocessors rewrite "region_definitions_path" in place
         batch_regional_prompts = copy.deepcopy(getattr(cfg, "regional_prompts", None))
 
         batch_control_inputs = []
@@ -328,6 +327,11 @@ def main():
                         log.warning(
                             f"Ignoring unknown control key in override: {hint_key}"
                         )
+
+            pipeline.control_inputs = {
+                key: dict(spec) if key in ("edge", "vis") else spec
+                for key, spec in current_control_inputs.items()
+            }
 
             # if control inputs are not provided, run respective preprocessor (for seg and depth)
             log.info("running preprocessor")
